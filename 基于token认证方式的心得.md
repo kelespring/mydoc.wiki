@@ -9,4 +9,15 @@
 客户端请求登录接口，服务器认证成功后返回token+refreshToken（有效期N天）
 客户端请求接口，服务器发现token过期，服务器检查是否携带fefreshToken，检查refreshToken是否过期，如果没过期就重新生成一个token放入cookies和header中返回，前台收到后更新本地的token。如果refreshToken过期了就返回认证失败！
 客户端修改密码或者退出登录，清理缓存中的token，并清理数据库中的refreshToken
-
+问题1：
+当token过期时，客户端很多个接口调用服务器（并发量大）会生成重复的token，解决办法：
+生成token之前加分布式锁（锁住当前用户的KEY）
+```
+generationToken(){
+  lock(userId){
+       if(当前用户token不存在){
+          生成token
+       }
+  }
+}
+```
